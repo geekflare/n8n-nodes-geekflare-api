@@ -7,7 +7,7 @@ Official n8n community node for the [Geekflare](https://geekflare.com/api/). Use
 - **Scrape** any webpage and get back clean HTML, Markdown, JSON, or LLM-ready text, including structured data via extraction templates or AI prompts
 - **Crawl** entire websites asynchronously or synchronously, with URL filters, depth limits, webhooks, and ZIP download of the results
 - **Map** a website to discover all of its URLs, as a blocking call or a background job
-- **Capture screenshots** with full-page, Retina, element selector, theme, and CAPTCHA-bypass support
+- **Capture screenshots** with full-page, Retina, element selector, dark/light theme, and CAPTCHA-bypass support
 - **Search the web** with structured results, optional AI-grounded answers, or the full Google results page (SERP)
 - **Convert URLs to PDF** with full layout control
 - **Run DNS, TLS, and port diagnostics** on any domain
@@ -43,7 +43,7 @@ Operations are grouped by resource in the node panel:
 | Page Content    | Web Scraping, Meta Scraping, Brand Extraction, Screenshot, URL to PDF                                    |
 | Crawl           | Start, Start Sync, List, Get Status, Get Errors, Get Trace, Get Webhook Deliveries, Download, Cancel     |
 | Map             | Get URLs, Start Async, Get Async Status                                                                  |
-| Search          | Search                                                                                                   |
+| Search          | Run Query                                                                                                |
 | Network         | DNS Record Lookup, DNSSEC Check, MTR Trace, Open Port Scan, Ping, TLS/SSL Scan                           |
 | Site Monitoring | Site Up Check, Redirect Chain Check, Broken Link Check, Mixed Content Check, Load Time, Lighthouse Audit |
 

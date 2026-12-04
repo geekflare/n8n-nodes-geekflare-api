@@ -19,7 +19,8 @@ export class Geekflare implements INodeType {
     group: ["transform"],
     version: [1, 2],
     defaultVersion: 2,
-    subtitle: '={{$parameter["operation"]}}',
+    subtitle:
+      '={{$parameter["resource"] ? $parameter["resource"] + ": " + $parameter["operation"] : $parameter["operation"]}}',
     usableAsTool: true,
     description:
       "Web scraping, screenshots, DNS, SEO audits, security checks and more via the Geekflare API",
@@ -70,7 +71,7 @@ export class Geekflare implements INodeType {
           {
             name: "Lighthouse Audit",
             value: "lighthouse",
-            action: "Run a Google Lighthouse performance audit",
+            action: "Run a performance and SEO audit",
             description: "Run a Google Lighthouse performance audit",
           },
           {
@@ -82,7 +83,7 @@ export class Geekflare implements INodeType {
           {
             name: "Meta Scraping",
             value: "metascraping",
-            action: "Extract meta tags and Open Graph data from a webpage",
+            action: "Extract meta tags and social sharing data from a webpage",
             description: "Extract meta tags and Open Graph data",
           },
           {
@@ -124,7 +125,7 @@ export class Geekflare implements INodeType {
           {
             name: "Search",
             value: "search",
-            action: "Perform a web, news, or image search",
+            action: "Search the web and return structured results",
             description: "Perform a web, news, or image search",
           },
           {
@@ -136,7 +137,7 @@ export class Geekflare implements INodeType {
           {
             name: "TLS/SSL Scan",
             value: "tlsscan",
-            action: "Analyze TLS/SSL certificate and configuration",
+            action: "Analyze the TLS certificate and configuration",
             description: "Analyze TLS/SSL certificate and configuration",
           },
           {
@@ -211,7 +212,7 @@ export class Geekflare implements INodeType {
           {
             name: "TLS/SSL Scan",
             value: "tlsscan",
-            action: "Analyze TLS/SSL certificate and configuration",
+            action: "Analyze the TLS certificate and configuration",
             description: "Analyze TLS/SSL certificate and configuration",
           },
         ],
@@ -237,7 +238,7 @@ export class Geekflare implements INodeType {
           {
             name: "Meta Scraping",
             value: "metascraping",
-            action: "Extract meta tags and Open Graph data from a webpage",
+            action: "Extract meta tags and social sharing data from a webpage",
             description: "Extract meta tags and Open Graph data",
           },
           {
@@ -269,9 +270,9 @@ export class Geekflare implements INodeType {
         displayOptions: { show: { "@version": [2], resource: ["search"] } },
         options: [
           {
-            name: "Search",
+            name: "Run Query",
             value: "search",
-            action: "Perform a web, news, or image search",
+            action: "Search the web and return structured results",
             description: "Perform a web, news, or image search",
           },
         ],
@@ -295,7 +296,7 @@ export class Geekflare implements INodeType {
           {
             name: "Lighthouse Audit",
             value: "lighthouse",
-            action: "Run a Google Lighthouse performance audit",
+            action: "Run a performance and SEO audit",
             description: "Run a Google Lighthouse performance audit",
           },
           {
@@ -454,8 +455,6 @@ export class Geekflare implements INodeType {
           },
         },
       },
-
-      // ── Web Scraping ──────────────────────────────────────────────
       {
         displayName: "Formats",
         name: "format",
@@ -591,7 +590,6 @@ export class Geekflare implements INodeType {
           },
         ],
       },
-
       {
         displayName: "Format",
         name: "metaFormat",
@@ -648,8 +646,6 @@ export class Geekflare implements INodeType {
           },
         ],
       },
-
-      // ── Brand Extraction ─────────────────────────────────────────
       {
         displayName: "Additional Options",
         name: "brandOptions",
@@ -683,8 +679,6 @@ export class Geekflare implements INodeType {
           },
         ],
       },
-
-      // ── Screenshot ────────────────────────────────────────────────
       {
         displayName: "Additional Options",
         name: "screenshotOptions",
@@ -699,14 +693,12 @@ export class Geekflare implements INodeType {
             type: "boolean",
             default: false,
           },
-
           {
             displayName: "Block Ads",
             name: "blockAds",
             type: "boolean",
             default: true,
           },
-
           {
             displayName: "Capture Beyond Viewport",
             name: "captureBeyondViewport",
@@ -715,7 +707,6 @@ export class Geekflare implements INodeType {
             description:
               "Whether to allow the capture to include content beyond the configured viewport",
           },
-
           {
             displayName: "Delay (Seconds)",
             name: "delay",
@@ -723,7 +714,6 @@ export class Geekflare implements INodeType {
             default: 0,
             placeholder: "2",
           },
-
           {
             displayName: "Device",
             name: "device",
@@ -734,7 +724,6 @@ export class Geekflare implements INodeType {
             ],
             default: "desktop",
           },
-
           {
             displayName: "Disable Animations",
             name: "disableAnimations",
@@ -743,7 +732,6 @@ export class Geekflare implements INodeType {
             description:
               "Whether to freeze CSS/JS animations and transitions before capturing",
           },
-
           {
             displayName: "Fallback to Full Page",
             name: "fallbackToFullPage",
@@ -752,35 +740,30 @@ export class Geekflare implements INodeType {
             description:
               "Whether to fall back to a full-page capture if the selector is not found, instead of failing",
           },
-
           {
             displayName: "Full Page",
             name: "fullPage",
             type: "boolean",
             default: false,
           },
-
           {
             displayName: "Hide Cookies Banner",
             name: "hideCookie",
             type: "boolean",
             default: true,
           },
-
           {
             displayName: "Highlight Links",
             name: "highlightLinks",
             type: "boolean",
             default: false,
           },
-
           {
             displayName: "Image Quality (1-100)",
             name: "quality",
             type: "number",
             default: 90,
           },
-
           {
             displayName: "Image Type",
             name: "type",
@@ -792,7 +775,6 @@ export class Geekflare implements INodeType {
             ],
             default: "png",
           },
-
           {
             displayName: "Inline",
             name: "inline",
@@ -801,7 +783,6 @@ export class Geekflare implements INodeType {
             description:
               "Whether to return image data inline instead of a CDN URL",
           },
-
           {
             displayName: "Page Height (Px)",
             name: "pageHeight",
@@ -809,7 +790,6 @@ export class Geekflare implements INodeType {
             default: 0,
             placeholder: "2000",
           },
-
           {
             displayName: "Proxy Country",
             name: "proxyCountry",
@@ -817,7 +797,6 @@ export class Geekflare implements INodeType {
             default: "",
             placeholder: "us, gb, de, in ...",
           },
-
           {
             displayName: "Remove Background",
             name: "removeBackground",
@@ -826,14 +805,12 @@ export class Geekflare implements INodeType {
             description:
               "Whether to remove the page background for a transparent PNG (PNG only)",
           },
-
           {
             displayName: "Scale Factor",
             name: "scaleFactor",
             type: "number",
             default: 1,
           },
-
           {
             displayName: "Selector",
             name: "selector",
@@ -843,14 +820,12 @@ export class Geekflare implements INodeType {
             description:
               "CSS selector of the element to capture, instead of the full viewport/page",
           },
-
           {
             displayName: "Skip CAPTCHA",
             name: "skipCaptcha",
             type: "boolean",
             default: true,
           },
-
           {
             displayName: "Theme",
             name: "theme",
@@ -863,7 +838,6 @@ export class Geekflare implements INodeType {
             default: "auto",
             description: "Color scheme to render before capturing",
           },
-
           {
             displayName: "Viewport Height (Px)",
             name: "viewportHeight",
@@ -871,7 +845,6 @@ export class Geekflare implements INodeType {
             default: 0,
             placeholder: "768",
           },
-
           {
             displayName: "Viewport Width (Px)",
             name: "viewportWidth",
@@ -881,7 +854,6 @@ export class Geekflare implements INodeType {
           },
         ],
       },
-      // ── DNS Record ────────────────────────────────────────────────
       {
         displayName: "DNS Record Types",
         name: "types",
@@ -900,8 +872,6 @@ export class Geekflare implements INodeType {
         default: ["A", "AAAA", "CNAME", "MX", "NS"],
         displayOptions: { show: { operation: ["dnsrecord"] } },
       },
-
-      // ── Site Up / Redirect / Broken Link / TTFB / HTTP Header / HTTP Protocol / MTR / Load Time / Mixed Content ──
       {
         displayName: "Additional Options",
         name: "commonOptions",
@@ -935,7 +905,6 @@ export class Geekflare implements INodeType {
           },
         ],
       },
-
       {
         displayName: "Additional Options",
         name: "loadtimeOptions",
@@ -968,7 +937,6 @@ export class Geekflare implements INodeType {
           },
         ],
       },
-
       {
         displayName: "Additional Options",
         name: "url2pdfOptions",
@@ -1066,8 +1034,6 @@ export class Geekflare implements INodeType {
           },
         ],
       },
-
-      // ── Open Port Scan ────────────────────────────────────────────
       {
         displayName: "Additional Options",
         name: "openportOptions",
@@ -1106,8 +1072,6 @@ export class Geekflare implements INodeType {
           },
         ],
       },
-
-      // ── Lighthouse ────────────────────────────────────────────────
       {
         displayName: "Additional Options",
         name: "lighthouseOptions",
@@ -1150,8 +1114,6 @@ export class Geekflare implements INodeType {
           },
         ],
       },
-
-      // ── Search ────────────────────────────────────────────────────
       {
         displayName: "Search Query",
         name: "query",
@@ -1239,17 +1201,19 @@ export class Geekflare implements INodeType {
             placeholder: "reddit.com,stackoverflow.com",
           },
           {
+            displayName: "Limit",
+            name: "limit",
+            type: "number",
+            typeOptions: { minValue: 1 },
+            default: 50,
+            description: "Max number of results to return",
+          },
+          {
             displayName: "Location / Country",
             name: "location",
             type: "string",
             default: "",
             placeholder: "us, gb, de, in ...",
-          },
-          {
-            displayName: "Result Limit",
-            name: "limit",
-            type: "number",
-            default: 10,
           },
           {
             displayName: "Scrape Limit",
@@ -1295,8 +1259,6 @@ export class Geekflare implements INodeType {
           },
         ],
       },
-
-      // ── Crawl / Map: identifiers ──────────────────────────────────
       {
         displayName: "Crawl ID",
         name: "crawlId",
@@ -1351,8 +1313,6 @@ export class Geekflare implements INodeType {
           show: { resource: ["map"], operation: ["startAsync"] },
         },
       },
-
-      // ── Crawl: start / start sync ─────────────────────────────────
       {
         displayName: "Additional Options",
         name: "crawlOptions",
@@ -1505,8 +1465,6 @@ export class Geekflare implements INodeType {
           },
         ],
       },
-
-      // ── Crawl: other operations ───────────────────────────────────
       {
         displayName: "Additional Options",
         name: "listOptions",
@@ -1629,8 +1587,6 @@ export class Geekflare implements INodeType {
           },
         ],
       },
-
-      // ── Map ───────────────────────────────────────────────────────
       {
         displayName: "Additional Options",
         name: "mapOptions",
@@ -1693,6 +1649,15 @@ export class Geekflare implements INodeType {
     const returnData: INodeExecutionData[] = [];
     const baseUrl = "https://api.geekflare.com";
 
+    const pushResponse = (response: unknown, itemIndex: number) => {
+      returnData.push(
+        ...this.helpers.constructExecutionMetaData(
+          this.helpers.returnJsonArray(response as IDataObject | IDataObject[]),
+          { itemData: { item: itemIndex } },
+        ),
+      );
+    };
+
     for (let i = 0; i < items.length; i++) {
       const operation = this.getNodeParameter("operation", i) as string;
       let body: IDataObject = {};
@@ -1707,20 +1672,12 @@ export class Geekflare implements INodeType {
               {
                 method: spec.method,
                 url: `${baseUrl}${spec.path}`,
-                headers: {
-                  "Content-Type": "application/json",
-                },
                 qs: spec.qs,
                 body: spec.body,
                 json: true,
               },
             );
-          returnData.push({
-            json: JSON.parse(
-              JSON.stringify(crawlMapResponse, getCircularReplacer()),
-            ) as IDataObject,
-            pairedItem: { item: i },
-          });
+          pushResponse(crawlMapResponse, i);
           continue;
         }
 
@@ -1733,23 +1690,42 @@ export class Geekflare implements INodeType {
           ) as IDataObject;
           const flat = stripEmpty(opts);
 
+          if (format.length > 3) {
+            throw new NodeOperationError(
+              this.getNode(),
+              "Select up to 3 output formats",
+              { itemIndex: i },
+            );
+          }
+
           if (flat.proxyMode !== undefined) {
-            flat.proxyMode =
-              flat.proxyMode === "true"
-                ? true
-                : flat.proxyMode === "false"
-                  ? false
-                  : flat.proxyMode;
+            flat.proxyMode = toProxyMode(flat.proxyMode);
           }
-          if (flat.extractionSchema !== undefined) {
-            const parsed = parseJsonField(flat.extractionSchema as string);
-            if (parsed) flat.extractionSchema = parsed;
-            else delete flat.extractionSchema;
+
+          for (const key of ["extractionSchema", "aiPrompt"]) {
+            if (flat[key] !== undefined) {
+              const parsed = parseJsonField(this, key, flat[key], i);
+              if (parsed) flat[key] = parsed;
+              else delete flat[key];
+            }
           }
-          if (flat.aiPrompt !== undefined) {
-            const parsed = parseJsonField(flat.aiPrompt as string);
-            if (parsed) flat.aiPrompt = parsed;
-            else delete flat.aiPrompt;
+
+          if (
+            flat.extractionMode === "template" &&
+            flat.template === undefined
+          ) {
+            flat.template = "product";
+          }
+          if (
+            (flat.extractionMode === "cssSchema" ||
+              flat.extractionMode === "xpathSchema") &&
+            flat.extractionSchema === undefined
+          ) {
+            throw new NodeOperationError(
+              this.getNode(),
+              "Extraction Schema (JSON) is required for CSS Schema and XPath Schema extraction modes",
+              { itemIndex: i },
+            );
           }
 
           body = { url, format, ...flat };
@@ -1859,7 +1835,9 @@ export class Geekflare implements INodeType {
         } else if (operation === "search") {
           const query = this.getNodeParameter("query", i) as string;
           const opts = this.getNodeParameter("searchOptions", i) as IDataObject;
-          body = { query, ...stripEmpty(opts) };
+          const flat = stripEmpty(opts);
+          if (!flat.scrape) delete flat.scrapeLimit;
+          body = { query, ...flat };
         } else {
           throw new NodeOperationError(
             this.getNode(),
@@ -1874,21 +1852,12 @@ export class Geekflare implements INodeType {
           {
             method: "POST",
             url: `${baseUrl}/${operation}`,
-            headers: {
-              "Content-Type": "application/json",
-            },
             body,
             json: true,
           },
         );
-        const safeResponse = JSON.parse(
-          JSON.stringify(response, getCircularReplacer()),
-        );
 
-        returnData.push({
-          json: safeResponse as IDataObject,
-          pairedItem: { item: i },
-        });
+        pushResponse(response, i);
       } catch (error) {
         if (this.continueOnFail()) {
           returnData.push({
@@ -1896,6 +1865,12 @@ export class Geekflare implements INodeType {
             pairedItem: { item: i },
           });
           continue;
+        }
+        if (
+          error instanceof NodeOperationError ||
+          error instanceof NodeApiError
+        ) {
+          throw error;
         }
         throw new NodeApiError(this.getNode(), error as JsonObject, {
           itemIndex: i,
@@ -1917,25 +1892,30 @@ function stripEmpty(obj: IDataObject): IDataObject {
   return result;
 }
 
-function parseJsonField(value: string): IDataObject | undefined {
-  const trimmed = value.trim();
+function toProxyMode(value: unknown): boolean | string {
+  if (value === "true" || value === true) return true;
+  if (value === "false" || value === false) return false;
+  return value as string;
+}
+
+function parseJsonField(
+  ctx: IExecuteFunctions,
+  name: string,
+  value: unknown,
+  itemIndex: number,
+): IDataObject | undefined {
+  if (typeof value === "object" && value !== null) {
+    return Object.keys(value).length > 0 ? (value as IDataObject) : undefined;
+  }
+  const trimmed = String(value ?? "").trim();
   if (!trimmed || trimmed === "{}") return undefined;
   try {
     return JSON.parse(trimmed) as IDataObject;
   } catch {
-    return undefined;
+    throw new NodeOperationError(ctx.getNode(), `${name} is not valid JSON`, {
+      itemIndex,
+    });
   }
-}
-
-function getCircularReplacer() {
-  const seen = new WeakSet();
-  return (_key: string, value: unknown) => {
-    if (typeof value === "object" && value !== null) {
-      if (seen.has(value)) return undefined;
-      seen.add(value);
-    }
-    return value;
-  };
 }
 
 interface ICrawlMapRequest {
@@ -2048,6 +2028,9 @@ function buildCrawlMapRequest(
 
 function normalizeScope(opts: IDataObject): IDataObject {
   const flat = removeEmpty(opts);
+  if (flat.proxyMode !== undefined) {
+    flat.proxyMode = toProxyMode(flat.proxyMode);
+  }
   for (const key of ["allowPatterns", "denyPatterns"]) {
     if (flat[key] !== undefined) {
       const list = (flat[key] as string)
@@ -2061,7 +2044,6 @@ function normalizeScope(opts: IDataObject): IDataObject {
   return flat;
 }
 
-// Unlike stripEmpty, keeps 0 and false (for example offset 0 and maxRetries 0).
 function removeEmpty(obj: IDataObject): IDataObject {
   const result: IDataObject = {};
   for (const [key, value] of Object.entries(obj)) {
