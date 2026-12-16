@@ -5,6 +5,7 @@ Official n8n community node for the [Geekflare](https://geekflare.com/api/). Use
 ## What you can do
 
 - **Scrape** any webpage and get back clean HTML, Markdown, JSON, or LLM-ready text, including structured data via extraction templates or AI prompts
+- **Scrape a list of URLs** in one background job, up to 10,000 at a time, with webhooks and ZIP download of the results
 - **Crawl** entire websites asynchronously or synchronously, with URL filters, depth limits, webhooks, and ZIP download of the results
 - **Map** a website to discover all of its URLs, as a blocking call or a background job
 - **Capture screenshots** with full-page, Retina, element selector, dark/light theme, and CAPTCHA-bypass support
@@ -41,6 +42,7 @@ Operations are grouped by resource in the node panel:
 | Resource        | Operations                                                                                               |
 | --------------- | -------------------------------------------------------------------------------------------------------- |
 | Page Content    | Web Scraping, Meta Scraping, Brand Extraction, Screenshot, URL to PDF                                    |
+| Async Scraping  | Start, Get Status, Download, Cancel                                                                      |
 | Crawl           | Start, Start Sync, List, Get Status, Get Errors, Get Trace, Get Webhook Deliveries, Download, Cancel     |
 | Map             | Get URLs, Start Async, Get Async Status                                                                  |
 | Search          | Run Query                                                                                                |
@@ -60,7 +62,7 @@ Scrape full page content from any URL. Returns HTML, Markdown, JSON, or LLM-opti
 | `url` \*           | string                                                  | -              | Target URL                                                                                                                          |
 | `formats`          | array                                                   | `["markdown"]` | Output formats (up to 3): `html`, `markdown`, `json`, `markdown-llm`, `html-llm`, `text`, `text-llm`                                |
 | `device`           | `desktop` \| `mobile`                                   | `desktop`      | Device to emulate                                                                                                                   |
-| `proxyMode`        | `false` \| `auto` \| `true`                             | `false`        | `false` never uses a proxy, `auto` retries via proxy if blocked, `true` always uses one                                             |
+| `proxyMode`        | `false` \| `auto` \| `true`                             | `auto`         | `false` never uses a proxy, `auto` retries via proxy if blocked, `true` always uses one                                             |
 | `proxyCountry`     | string                                                  | -              | Route through a country ISO code (e.g. `us`), used when a proxy is active                                                           |
 | `renderJS`         | boolean                                                 | auto           | Execute JavaScript before extracting. If left unset, resolved automatically based on whether the page needs it                      |
 | `fileOutput`       | boolean                                                 | `false`        | Return a download URL instead of inline content                                                                                     |
@@ -71,6 +73,34 @@ Scrape full page content from any URL. Returns HTML, Markdown, JSON, or LLM-opti
 | `template`         | `product` \| `contact`                                  | -              | Ready-made extraction template when Extraction Mode is Template                                                                     |
 | `extractionSchema` | JSON                                                    | -              | Custom field-extraction schema for CSS Schema/XPath Schema modes                                                                    |
 | `aiPrompt`         | JSON                                                    | -              | AI-powered extraction/analysis of the scraped page (prompt, schema, listing, summary, sentiment, or keywords mode). Adds +7 credits |
+
+---
+
+### Async Scraping
+
+Scrape a list of URLs as one background job. **Start** returns a job `id` right away, and you collect the results with **Get Status**, **Download**, or a webhook. Each page costs the same as Web Scraping. Duplicate URLs and URLs that can't be scraped are free. A page that loads with an error status, such as a 404, still counts as scraped.
+
+#### Start
+
+| Parameter       | Type            | Default                       | Description                                                                                                                                                                                                                            |
+| --------------- | --------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `urls` \*       | string or array | -                             | Up to 10,000 URLs, one per line, or an expression that returns an array                                                                                                                                                                |
+| `webhookUrl`    | string          | -                             | HTTPS URL that receives job events. The signing secret is returned once, when the job is created                                                                                                                                       |
+| `webhookEvents` | array           | all except `webscraping.page` | `webscraping.started`, `webscraping.page`, `webscraping.completed`, `webscraping.failed`, `webscraping.cancelled`, `webscraping.on_hold`, `webscraping.resumed`. `webscraping.page` sends one call per URL |
+
+It also takes every [Web Scraping](#web-scraping) option except `url` and `fileOutput`. The options apply to every URL.
+
+Each input item starts its own job. To scrape the URLs of all input items in one job, set **URLs** to an expression such as `{{ $input.all().map((item) => item.json.url) }}` and turn on **Execute Once** in the node settings.
+
+#### Manage a job
+
+| Operation  | Parameters                              | Description                                                                                                |
+| ---------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Get Status | `jobId` \*, `limit` (default `50`), `offset` | Status, page counts, credits, and one page of results. Each scraped page has a temporary `contentUrl` link |
+| Download   | `jobId` \*, `retry`                     | Get a temporary link to a ZIP of the results. Returns `building` until the ZIP is ready; `retry` rebuilds it |
+| Cancel     | `jobId` \*                              | Cancel a job that has not finished. Pages already scraped stay available                                   |
+
+To work with the page content, add a **Split Out** node on `results` after **Get Status**, then an **HTTP Request** node that opens each `contentUrl`. Don't send your Geekflare API key to those links.
 
 ---
 
