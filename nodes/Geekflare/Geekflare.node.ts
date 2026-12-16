@@ -163,6 +163,7 @@ export class Geekflare implements INodeType {
         noDataExpression: true,
         displayOptions: { show: { "@version": [2] } },
         options: [
+          { name: "Async Scraping", value: "asyncScraping" },
           { name: "Crawl", value: "crawl" },
           { name: "Map", value: "map" },
           { name: "Network", value: "network" },
@@ -421,6 +422,45 @@ export class Geekflare implements INodeType {
         default: "map",
       },
       {
+        displayName: "Operation",
+        name: "operation",
+        type: "options",
+        noDataExpression: true,
+        displayOptions: {
+          show: { "@version": [2], resource: ["asyncScraping"] },
+        },
+        options: [
+          {
+            name: "Cancel",
+            value: "asyncScrapeCancel",
+            action: "Cancel an async scraping job",
+            description:
+              "Cancel a job that has not finished. Pages already scraped stay available.",
+          },
+          {
+            name: "Download",
+            value: "asyncScrapeDownload",
+            action: "Get a ZIP of the scraped results",
+            description: "Get a temporary link to a ZIP of the scraped results",
+          },
+          {
+            name: "Get Status",
+            value: "asyncScrapeStatus",
+            action: "Get async scraping job status and results",
+            description:
+              "Get the progress of a job and a temporary link to each scraped page",
+          },
+          {
+            name: "Start",
+            value: "asyncScrapeStart",
+            action: "Scrape a list of URLs in the background",
+            description:
+              "Start a background job for up to 10,000 URLs and get a job ID to check later",
+          },
+        ],
+        default: "asyncScrapeStart",
+      },
+      {
         displayName: "URL",
         name: "url",
         type: "string",
@@ -456,6 +496,38 @@ export class Geekflare implements INodeType {
         },
       },
       {
+        displayName: "URLs",
+        name: "urls",
+        type: "string",
+        typeOptions: { rows: 5 },
+        default: "",
+        required: true,
+        placeholder: "https://example.com/page-1",
+        description:
+          "Up to 10,000 URLs, one per line, or an expression that returns an array. Each input item starts its own job. To put every item in one job, use an expression such as <code>{{ $input.all().map((item) => item.json.url) }}</code> and turn on Execute Once in the node settings.",
+        displayOptions: {
+          show: { resource: ["asyncScraping"], operation: ["asyncScrapeStart"] },
+        },
+      },
+      {
+        displayName: "Job ID",
+        name: "asyncScrapeJobId",
+        type: "string",
+        default: "",
+        required: true,
+        description: "The job ID returned by Start",
+        displayOptions: {
+          show: {
+            resource: ["asyncScraping"],
+            operation: [
+              "asyncScrapeCancel",
+              "asyncScrapeDownload",
+              "asyncScrapeStatus",
+            ],
+          },
+        },
+      },
+      {
         displayName: "Formats",
         name: "format",
         type: "multiOptions",
@@ -470,7 +542,9 @@ export class Geekflare implements INodeType {
         ],
         default: ["markdown"],
         description: "Output formats to return. Select up to 3.",
-        displayOptions: { show: { operation: ["webscraping"] } },
+        displayOptions: {
+          show: { operation: ["webscraping", "asyncScrapeStart"] },
+        },
       },
       {
         displayName: "Additional Options",
@@ -478,7 +552,9 @@ export class Geekflare implements INodeType {
         type: "collection",
         placeholder: "Add Option",
         default: {},
-        displayOptions: { show: { operation: ["webscraping"] } },
+        displayOptions: {
+          show: { operation: ["webscraping", "asyncScrapeStart"] },
+        },
         options: [
           {
             displayName: "AI Prompt (JSON)",
@@ -530,6 +606,7 @@ export class Geekflare implements INodeType {
             displayName: "File Output",
             name: "fileOutput",
             type: "boolean",
+            displayOptions: { show: { "/operation": ["webscraping"] } },
             default: false,
             description:
               "Whether to generate a download URL for the scraped data",
@@ -547,11 +624,13 @@ export class Geekflare implements INodeType {
             name: "proxyMode",
             type: "options",
             options: [
-              { name: "Never (Default)", value: "false" },
+              { name: "Never", value: "false" },
               { name: "Auto (Retry via Proxy If Blocked)", value: "auto" },
               { name: "Always", value: "true" },
             ],
             default: "false",
+            description:
+              "If this option is not added, Geekflare uses Auto. A proxy adds 4 credits per page.",
           },
           {
             displayName: "Render JavaScript",
@@ -1466,6 +1545,44 @@ export class Geekflare implements INodeType {
         ],
       },
       {
+        displayName: "Webhook",
+        name: "asyncScrapeWebhookOptions",
+        type: "collection",
+        placeholder: "Add Option",
+        default: {},
+        displayOptions: {
+          show: { resource: ["asyncScraping"], operation: ["asyncScrapeStart"] },
+        },
+        options: [
+          {
+            displayName: "Webhook Events",
+            name: "webhookEvents",
+            type: "multiOptions",
+            options: [
+              { name: "Job Cancelled", value: "webscraping.cancelled" },
+              { name: "Job Completed", value: "webscraping.completed" },
+              { name: "Job Failed", value: "webscraping.failed" },
+              { name: "Job On Hold", value: "webscraping.on_hold" },
+              { name: "Job Resumed", value: "webscraping.resumed" },
+              { name: "Job Started", value: "webscraping.started" },
+              { name: "Page Scraped", value: "webscraping.page" },
+            ],
+            default: [],
+            description:
+              "Events to send. If empty, everything except Page Scraped is sent. Page Scraped sends one call per URL.",
+          },
+          {
+            displayName: "Webhook URL",
+            name: "webhookUrl",
+            type: "string",
+            default: "",
+            placeholder: "https://example.com/hooks/geekflare",
+            description:
+              "HTTPS URL that receives job events. The signing secret is returned once, when the job is created.",
+          },
+        ],
+      },
+      {
         displayName: "Additional Options",
         name: "listOptions",
         type: "collection",
@@ -1512,8 +1629,12 @@ export class Geekflare implements INodeType {
         default: {},
         displayOptions: {
           show: {
-            resource: ["crawl"],
-            operation: ["getStatus", "getWebhookDeliveries"],
+            resource: ["crawl", "asyncScraping"],
+            operation: [
+              "getStatus",
+              "getWebhookDeliveries",
+              "asyncScrapeStatus",
+            ],
           },
         },
         options: [
@@ -1575,7 +1696,10 @@ export class Geekflare implements INodeType {
         placeholder: "Add Option",
         default: {},
         displayOptions: {
-          show: { resource: ["crawl"], operation: ["download"] },
+          show: {
+            resource: ["crawl", "asyncScraping"],
+            operation: ["download", "asyncScrapeDownload"],
+          },
         },
         options: [
           {
@@ -1663,9 +1787,11 @@ export class Geekflare implements INodeType {
       let body: IDataObject = {};
 
       try {
-        if (CRAWL_MAP_OPERATIONS.includes(operation)) {
-          const spec = buildCrawlMapRequest(this, i, operation);
-          const crawlMapResponse =
+        if (JOB_OPERATIONS.includes(operation)) {
+          const spec = ASYNC_SCRAPE_OPERATIONS.includes(operation)
+            ? buildAsyncScrapeRequest(this, i, operation)
+            : buildCrawlMapRequest(this, i, operation);
+          const jobResponse =
             await this.helpers.httpRequestWithAuthentication.call(
               this,
               "geekflareApi",
@@ -1677,58 +1803,13 @@ export class Geekflare implements INodeType {
                 json: true,
               },
             );
-          pushResponse(crawlMapResponse, i);
+          pushResponse(jobResponse, i);
           continue;
         }
 
         if (operation === "webscraping") {
           const url = this.getNodeParameter("url", i) as string;
-          const format = this.getNodeParameter("format", i) as string[];
-          const opts = this.getNodeParameter(
-            "webscrapingOptions",
-            i,
-          ) as IDataObject;
-          const flat = stripEmpty(opts);
-
-          if (format.length > 3) {
-            throw new NodeOperationError(
-              this.getNode(),
-              "Select up to 3 output formats",
-              { itemIndex: i },
-            );
-          }
-
-          if (flat.proxyMode !== undefined) {
-            flat.proxyMode = toProxyMode(flat.proxyMode);
-          }
-
-          for (const key of ["extractionSchema", "aiPrompt"]) {
-            if (flat[key] !== undefined) {
-              const parsed = parseJsonField(this, key, flat[key], i);
-              if (parsed) flat[key] = parsed;
-              else delete flat[key];
-            }
-          }
-
-          if (
-            flat.extractionMode === "template" &&
-            flat.template === undefined
-          ) {
-            flat.template = "product";
-          }
-          if (
-            (flat.extractionMode === "cssSchema" ||
-              flat.extractionMode === "xpathSchema") &&
-            flat.extractionSchema === undefined
-          ) {
-            throw new NodeOperationError(
-              this.getNode(),
-              "Extraction Schema (JSON) is required for CSS Schema and XPath Schema extraction modes",
-              { itemIndex: i },
-            );
-          }
-
-          body = { url, format, ...flat };
+          body = { url, ...buildScrapeOptions(this, i) };
         } else if (operation === "metascraping") {
           const url = this.getNodeParameter("url", i) as string;
           const format = this.getNodeParameter("metaFormat", i) as string;
@@ -1917,7 +1998,7 @@ function parseJsonField(
   }
 }
 
-interface ICrawlMapRequest {
+interface IJobRequest {
   method: IHttpRequestMethods;
   path: string;
   body?: IDataObject;
@@ -1939,11 +2020,128 @@ const CRAWL_MAP_OPERATIONS = [
   "getAsyncStatus",
 ];
 
+const ASYNC_SCRAPE_OPERATIONS = [
+  "asyncScrapeStart",
+  "asyncScrapeStatus",
+  "asyncScrapeDownload",
+  "asyncScrapeCancel",
+];
+
+const JOB_OPERATIONS = [...CRAWL_MAP_OPERATIONS, ...ASYNC_SCRAPE_OPERATIONS];
+
+const MAX_ASYNC_SCRAPE_URLS = 10000;
+
+/** The scrape settings shared by Web Scraping and Async Scraping. */
+function buildScrapeOptions(ctx: IExecuteFunctions, i: number): IDataObject {
+  const format = ctx.getNodeParameter("format", i) as string[];
+  const opts = ctx.getNodeParameter("webscrapingOptions", i) as IDataObject;
+  const flat = stripEmpty(opts);
+
+  if (format.length > 3) {
+    throw new NodeOperationError(
+      ctx.getNode(),
+      "Select up to 3 output formats",
+      { itemIndex: i },
+    );
+  }
+
+  if (flat.proxyMode !== undefined) {
+    flat.proxyMode = toProxyMode(flat.proxyMode);
+  }
+
+  for (const key of ["extractionSchema", "aiPrompt"]) {
+    if (flat[key] !== undefined) {
+      const parsed = parseJsonField(ctx, key, flat[key], i);
+      if (parsed) flat[key] = parsed;
+      else delete flat[key];
+    }
+  }
+
+  if (flat.extractionMode === "template" && flat.template === undefined) {
+    flat.template = "product";
+  }
+  if (
+    (flat.extractionMode === "cssSchema" ||
+      flat.extractionMode === "xpathSchema") &&
+    flat.extractionSchema === undefined
+  ) {
+    throw new NodeOperationError(
+      ctx.getNode(),
+      "Extraction Schema (JSON) is required for CSS Schema and XPath Schema extraction modes",
+      { itemIndex: i },
+    );
+  }
+
+  return { format, ...flat };
+}
+
+/** Accepts an array, or text with one URL per line or comma-separated URLs. */
+function parseUrls(value: unknown): string[] {
+  const list = Array.isArray(value)
+    ? value.map((url) => String(url ?? ""))
+    : String(value ?? "").split(/\s+|,(?=\s*https?:\/\/)/);
+  return list.map((url) => url.trim()).filter((url) => url.length > 0);
+}
+
+function buildAsyncScrapeRequest(
+  ctx: IExecuteFunctions,
+  i: number,
+  operation: string,
+): IJobRequest {
+  if (operation === "asyncScrapeStart") {
+    const urls = parseUrls(ctx.getNodeParameter("urls", i));
+    if (urls.length === 0) {
+      throw new NodeOperationError(ctx.getNode(), "Add at least one URL", {
+        itemIndex: i,
+      });
+    }
+    if (urls.length > MAX_ASYNC_SCRAPE_URLS) {
+      throw new NodeOperationError(
+        ctx.getNode(),
+        `A job takes up to 10,000 URLs, and this list has ${urls.length}`,
+        { itemIndex: i },
+      );
+    }
+    const scrapeOptions = buildScrapeOptions(ctx, i);
+    // Results of a job are always files, so this Web Scraping option does not apply.
+    delete scrapeOptions.fileOutput;
+    const webhook = ctx.getNodeParameter(
+      "asyncScrapeWebhookOptions",
+      i,
+    ) as IDataObject;
+    return {
+      method: "POST",
+      path: "/webscraping/async",
+      body: { urls, ...scrapeOptions, ...removeEmpty(webhook) },
+    };
+  }
+
+  const jobId = encodeURIComponent(
+    (ctx.getNodeParameter("asyncScrapeJobId", i) as string).trim(),
+  );
+  if (!jobId) {
+    throw new NodeOperationError(ctx.getNode(), "Job ID is required", {
+      itemIndex: i,
+    });
+  }
+  const base = `/webscraping/async/${jobId}`;
+
+  if (operation === "asyncScrapeCancel") {
+    return { method: "POST", path: `${base}/cancel` };
+  }
+  if (operation === "asyncScrapeDownload") {
+    const opts = ctx.getNodeParameter("downloadOptions", i) as IDataObject;
+    return { method: "GET", path: `${base}/download`, qs: removeEmpty(opts) };
+  }
+  const opts = ctx.getNodeParameter("paginationOptions", i) as IDataObject;
+  return { method: "GET", path: base, qs: removeEmpty(opts) };
+}
+
 function buildCrawlMapRequest(
   ctx: IExecuteFunctions,
   i: number,
   operation: string,
-): ICrawlMapRequest {
+): IJobRequest {
   if (operation === "start" || operation === "startSync") {
     const url = ctx.getNodeParameter("url", i) as string;
     const opts = ctx.getNodeParameter("crawlOptions", i) as IDataObject;
