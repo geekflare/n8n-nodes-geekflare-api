@@ -453,7 +453,7 @@ export class Geekflare implements INodeType {
           {
             name: "Start",
             value: "asyncScrapeStart",
-            action: "Scrape a list of URLs in the background",
+            action: "Scrape a list of pages in the background",
             description:
               "Start a background job for up to 10,000 URLs and get a job ID to check later",
           },
@@ -504,7 +504,8 @@ export class Geekflare implements INodeType {
         required: true,
         placeholder: "https://example.com/page-1",
         description:
-          "Up to 10,000 URLs, one per line, or an expression that returns an array. Each input item starts its own job. To put every item in one job, use an expression such as <code>{{ $input.all().map((item) => item.json.url) }}</code> and turn on Execute Once in the node settings.",
+          "Up to 10,000 URLs, one per line, or an expression that returns an array. Each input item starts its own job.",
+        hint: "For one job across all items, use an expression and turn on Execute Once.",
         displayOptions: {
           show: { resource: ["asyncScraping"], operation: ["asyncScrapeStart"] },
         },
